@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Art Awards 2027</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: #f4e9d9;
+  color: #553b2b;
+  text-align: center;
+}
+
+header {
+  padding: 22px 15px;
+  background: #76513b;
+  color: #fff3e4;
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+h1 {
+  font-size: clamp(35px, 8vw, 65px);
+  line-height: 1.05;
+  margin: 18px 0;
+}
+
+h2 { font-size: 27px; }
+
+p { line-height: 1.6; }
+
+.page {
+  display: none;
+  min-height: 80vh;
+  padding: 35px 18px;
+}
+
+.page.active { display: block; }
+
+.welcome {
+  padding-top: 65px;
+}
+
+.subtitle {
+  letter-spacing: 4px;
+  font-size: 13px;
+}
+
+button {
+  border: 0;
+  border-radius: 30px;
+  padding: 14px 24px;
+  margin: 7px;
+  background: #76513b;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover { background: #a67552; }
+
+button.secondary {
+  background: #dfc7ad;
+  color: #553b2b;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.decor {
+  font-size: 30px;
+  margin: 22px;
+}
+
+.awards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 650px;
+  margin: 25px auto;
+}
+
+.award {
+  background: #fffaf2;
+  color: #553b2b;
+  border: 2px solid #c9a98b;
+  border-radius: 18px;
+  padding: 20px 8px;
+  font-family: Georgia, serif;
+  font-size: 15px;
+}
+
+.award.selected {
+  background: #76513b;
+  color: white;
+}
+
+.panel {
+  max-width: 520px;
+  margin: 20px auto;
+  padding: 25px;
+  background: #fffaf2;
+  border: 2px dashed #b58b6b;
+  border-radius: 22px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #c9a98b;
+  border-radius: 10px;
+  font-size: 15px;
+  background: white;
+}
+
+.poster {
+  width: 100%;
+  max-width: 350px;
+  max-height: 430px;
+  object-fit: contain;
+  margin: 15px auto;
+  border-radius: 12px;
+  display: none;
+}
+
+#countdown {
+  font-size: 85px;
+  font-weight: bold;
+  margin: 20px;
+}
+
+#winnerName {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 15px;
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.piece {
+  position: absolute;
+  top: -15px;
+  width: 9px;
+  height: 15px;
+  animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(720deg); }
+}
+
+footer {
+  padding: 25px;
+  color: #87674f;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>✦ THE LITTLE ART AWARDS ✦</header>
+<div id="confetti"></div>
+
+<!-- WELCOME -->
+<section id="welcome" class="page active welcome">
+  <div class="decor">✿ ✧ 🎨 ✧ ✿</div>
+  <p class="subtitle">WELCOME TO THE</p>
+  <h1>THE LITTLE<br>ART AWARDS</h1>
+  <h2>2027 EDITION</h2>
+  <p>A little creativity deserves a big celebration.</p>
+  <button onclick="showPage('categories')">ENTER ✦</button>
+  <div class="decor">♡ ✎ ♡</div>
+</section>
+
+<!-- CATEGORY -->
+<section id="categories" class="page">
+  <p class="subtitle">THE LITTLE ART AWARDS 2027</p>
+  <h1>Choose Your<br>Category</h1>
+  <p>Which category would you like to reveal?</p>
+  <button onclick="chooseGender('Perempuan')">PEREMPUAN ♡</button>
+  <button onclick="chooseGender('Lelaki')">LELAKI ✦</button>
+  <br>
+  <button class="secondary" onclick="showPage('welcome')">BACK</button>
+</section>
+
+<!-- AWARDS -->
+<section id="awards" class="page">
+  <p class="subtitle" id="categoryTitle"></p>
+  <h1>THE AWARDS</h1>
+  <p>Select an award to reveal its winner.</p>
+
+  <div class="awards" id="awardButtons"></div>
+
+  <button class="secondary" onclick="showPage('categories')">BACK</button>
+</section>
+
+<!-- REVEAL -->
+<section id="reveal" class="page">
+  <p class="subtitle">THE LITTLE ART AWARDS 2027</p>
+  <h2 id="awardTitle">FIRST PLACE</h2>
+  <p>And the winner is...</p>
+
+  <div id="countdown"></div>
+
+  <div id="winnerArea" style="display:none">
+    <p>CONGRATULATIONS!</p>
+    <div id="winnerName"></div>
+    <img id="winnerPoster" class="poster" alt="Winner poster">
+    <p>✦ YOU ARE AMAZING! ✦</p>
+  </div>
+
+  <button class="secondary" onclick="showPage('awards')">BACK TO AWARDS</button>
+</section>
+
+<!-- EDIT WINNERS -->
+<section class="page" id="edit">
+  <h1>Winner Setup</h1>
+  <p>Enter the winner's details for the selected award.</p>
+  <div class="panel">
+    <label>Winner name</label>
+    <input id="nameInput" placeholder="Enter winner name">
+
+    <label>Upload winner poster</label>
+    <input id="posterInput" type="file" accept="image/*">
+
+    <button onclick="saveWinner()">SAVE WINNER</button>
+  </div>
+  <button class="secondary" onclick="showPage('awards')">BACK</button>
+</section>
+
+<footer>✦ MADE WITH CREATIVITY & LOVE ✦</footer>
+
+<script>
+const awardNames = [
+  "FIRST PLACE",
+  "SECOND PLACE",
+  "THIRD PLACE",
+  "SAGUHATI 1",
+  "SAGUHATI 2"
+];
+
+let gender = "";
+let selectedAward = 0;
+let winners = {
+  Perempuan: {},
+  Lelaki: {}
+};
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+}
+
+function chooseGender(value) {
+  gender = value;
+  document.getElementById("categoryTitle").textContent =
+    value.toUpperCase() + " CATEGORY";
+
+  const container = document.getElementById("awardButtons");
+  container.innerHTML = "";
+
+  awardNames.forEach((name, index) => {
+    const button = document.createElement("button");
+    button.className = "award";
+    button.textContent = "✦ " + name + " ✦";
+    button.onclick = () => {
+      selectedAward = index;
+      openReveal();
+    };
+    container.appendChild(button);
+  });
+
+  showPage("awards");
+}
+
+function openReveal() {
+  const winner = winners[gender][selectedAward] || {};
+  document.getElementById("awardTitle").textContent =
+    awardNames[selectedAward];
+
+  document.getElementById("winnerArea").style.display = "none";
+  document.getElementById("countdown").style.display = "block";
+  showPage("reveal");
+
+  let count = 5;
+  document.getElementById("countdown").textContent = count;
+  playSuspense();
+
+  const timer = setInterval(() => {
+    count--;
+    document.getElementById("countdown").textContent =
+      count > 0 ? count : "✦";
+
+    if (count <= 0) {
+      clearInterval(timer);
+      revealWinner(winner);
+    }
+  }, 1000);
+}
+
+function revealWinner(winner) {
+  document.getElementById("countdown").style.display = "none";
+  document.getElementById("winnerArea").style.display = "block";
+  document.getElementById("winnerName").textContent =
+    winner.name || "WINNER NAME";
+
+  const poster = document.getElementById("winnerPoster");
+
+  if (winner.poster) {
+    poster.src = winner.poster;
+    poster.style.display = "block";
+  } else {
+    poster.style.display = "none";
+  }
+
+  makeConfetti();
+  playVictory();
+}
+
+function saveWinner() {
+  const name = document.getElementById("nameInput").value.trim();
+  const file = document.getElementById("posterInput").files[0];
+
+  if (!name) {
+    alert("Please enter the winner's name.");
+    return;
+  }
+
+  const save = (posterData) => {
+    winners[gender][selectedAward] = {
+      name: name,
+      poster: posterData || ""
+    };
+    alert("Winner saved on this device!");
+    showPage("awards");
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => save(reader.result);
+    reader.readAsDataURL(file);
+  } else {
+    save("");
+  }
+}
+
+function makeConfetti() {
+  const area = document.getElementById("confetti");
+  area.innerHTML = "";
+
+  for (let i = 0; i < 100; i++) {
+    const piece = document.createElement("div");
+    piece.className = "piece";
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.background =
+      ["#a67552", "#e0b98e", "#76513b", "#f3d7b5"][i % 4];
+    piece.style.animationDelay = Math.random() * 1.5 + "s";
+    area.appendChild(piece);
+  }
+
+  setTimeout(() => area.innerHTML = "", 4000);
+}
+
+let audioContext;
+
+function playTone(frequency, duration, startTime, volume) {
+  try {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(volume, audioContext.currentTime + startTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + startTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(audioContext.currentTime + startTime);
+    oscillator.stop(audioContext.currentTime + startTime + duration);
+  } catch (error) {
+    console.log("Audio unavailable");
+  }
+}
+
+function playSuspense() {
+  for (let i = 0; i < 5; i++) {
+    playTone(130 + i * 25, 0.25, i * 0.8, 0.12);
+  }
+}
+
+function playVictory() {
+  playTone(523, 0.4, 0, 0.15);
+  playTone(659, 0.4, 0.2, 0.15);
+  playTone(784, 0.7, 0.4, 0.15);
+}
+</script>
+
+</body>
+</html>
